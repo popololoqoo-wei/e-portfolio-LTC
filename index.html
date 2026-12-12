@@ -355,6 +355,21 @@ body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(
 .dot-partial{background:#F59E0B;}
 .dot-draft{background:#0EA5E9;animation:draftPulse 2s ease-in-out infinite;}
 .dot-new{background:var(--ink4);}
+.dot-exempt{background:transparent;border:1.5px dashed var(--ink4);box-sizing:border-box;}
+.sb-exempt{white-space:nowrap;display:inline-block;margin-left:6px;font-size:10px;padding:0 6px;border-radius:8px;background:var(--bg-soft);color:var(--ink3);border:1px solid var(--border);}
+.form-card.is-exempt{opacity:.6;background:var(--bg-soft);}
+.form-card.is-exempt:hover{opacity:.85;}
+.stag-exempt{background:var(--bg-soft);color:var(--ink3);border:1px solid var(--border);}
+.fm-tbl{border-collapse:collapse;font-size:12px;min-width:100%;}
+.fm-tbl th,.fm-tbl td{border:1px solid var(--border);padding:5px 6px;text-align:center;white-space:nowrap;}
+.fm-tbl thead th{background:var(--primary-soft);color:var(--primary2);font-weight:700;position:sticky;top:0;z-index:1;}
+.fm-tbl thead tr.fm-grp th{background:var(--primary);color:#fff;}
+.fm-tbl td.fm-name{text-align:left;font-weight:600;color:var(--ink);background:var(--paper);position:sticky;left:0;}
+.fm-tbl td.fm-off{background:var(--bg-soft);}
+.fm-tbl input[type=checkbox]{width:16px;height:16px;accent-color:var(--primary);cursor:pointer;}
+.fm-mini{padding:2px 8px;font-size:11px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--ink2);cursor:pointer;}
+.fm-mini:hover{border-color:var(--primary);color:var(--primary);}
+
 @keyframes draftPulse{0%,100%{opacity:1;}50%{opacity:.5;}}
 .main-content{flex:1;overflow-y:auto;}
 
@@ -1465,6 +1480,32 @@ APP.courseSpeakers=['陳正美','卓瓊美','黃培琦','傅偉菱'];
 // 班級統整 PDF 表頭「學期」(管理員手動填；留空則自動推算)。本機留底，伺服器有值時以伺服器為準。
 APP.cohortTerm='';
 APP.cohortTermAt=0;
+/* ★ 表單菜單客製化（管理者依學生勾選「學習評估表單」「個案報告評分」哪些需完成）
+ *   APP.formMenu = { sid: { ex:['F04M',...] (免填表單), at: 時間戳 } }
+ *   隨「系統設定」存到 Google Sheets；所有角色開啟時由 autoLoadConfig 讀入。
+ *   免填表單：仍可開啟填寫，但不列入完成率 / 未填提醒 / 班級統計。 */
+APP.formMenu={};
+try{ var _fmLS=localStorage.getItem('form_menu'); if(_fmLS) APP.formMenu=JSON.parse(_fmLS)||{}; }catch(e){ APP.formMenu={}; }
+const FORM_MENU_GROUPS=[
+  {label:'學習評估表單',ids:['F11','F01A','F01B','F02','F04M','F06M','F07M','F08','F09','F10A','F12']},
+  {label:'個案報告評分',ids:['F13','F14']}
+];
+const FORM_MENU_IDS=FORM_MENU_GROUPS.reduce(function(a,g){return a.concat(g.ids);},[]);
+const FORM_MENU_SHORT={F11:'個人化學習計畫',F01A:'核心課程學前',F01B:'核心課程學後',F02:'臨床表現',F04M:'床邊教學',F06M:'CbD',F07M:'360度評估',F08:'全人照護',F09:'跨領域團隊',F10A:'輔導記錄',F12:'學習心得',F13:'書面個案報告',F14:'個案報告PPT'};
+function _fmTargetSid(){
+  if(APP.currentRole==='student' && APP.currentUser && APP.currentUser.sid) return APP.currentUser.sid;
+  if((APP.currentRole==='teacher'||APP.currentRole==='admin') && APP.currentStudentId) return APP.currentStudentId;
+  return '';
+}
+function isFormExempt(id, sid){
+  if(!id) return false;
+  id=String(id).split('_')[0];
+  if(FORM_MENU_IDS.indexOf(id)<0) return false;
+  sid=sid||_fmTargetSid();
+  if(!sid) return false;
+  var m=APP.formMenu&&APP.formMenu[sid];
+  return !!(m && Array.isArray(m.ex) && m.ex.indexOf(id)>=0);
+}
 try{ var _ctLS=localStorage.getItem('cohort_term'); if(_ctLS) APP.cohortTerm=_ctLS; }catch(e){}
 try{ var _ctAt=localStorage.getItem('cohort_term_at'); if(_ctAt) APP.cohortTermAt=(+_ctAt)||0; }catch(e){}
 // 實習類別選項（後台新增學生／逐生編輯實習日期用）
@@ -3711,6 +3752,11 @@ const STUDENT_OR_NEUTRAL_FIELDS_KEY = [];  // 已改用 isStudentOrNeutralFieldK
 function hasValue(v){ return v!==undefined&&v!==''&&v!==false&&v!==null; }
 
 function getStatus(id){
+  var st=_getStatusRaw(id);
+  if(st!=='done' && isFormExempt(id)) return 'exempt';
+  return st;
+}
+function _getStatusRaw(id){
   // ★ 老師端尚未選定學生 → 沒有「當前學生」的真實資料可看,一律回 'new'
   //   避免被任何裸 id 殘留誤判成 done/draft,造成頂部數字錯亂、
   //   或顯示出別位學生的表單。
@@ -3911,7 +3957,8 @@ function getStatusSummary(){
     partial:0, // 已合併到 draft（保留欄位避免相容性問題）
     draft:statuses.filter(s=>s==='draft').length,
     newF:statuses.filter(s=>s==='new').length,
-    total:FORMS.length
+    exempt:statuses.filter(s=>s==='exempt').length,
+    total:FORMS.length-statuses.filter(s=>s==='exempt').length
   };
 }
 
@@ -3955,9 +4002,9 @@ function renderSidebar(){
         const f=findForm(id);if(!f)return;
         const shortName=f.name.length>13?f.name.slice(0,13)+'…':f.name;
         const st2=APP.currentStudentId?getStudentFormStatus(id,APP.currentStudentId):getStatus(id);
-        const dot2=st2==='done'?'dot-done':st2==='draft'?'dot-draft':'dot-new';
+        const dot2=st2==='done'?'dot-done':st2==='draft'?'dot-draft':st2==='exempt'?'dot-exempt':'dot-new';
         thtml+=`<div class="sidebar-item${APP.currentFormId===id?' active':''}" onclick="openForm('${id}')">
-          <span class="sidebar-dot ${dot2}"></span>${shortName}
+          <span class="sidebar-dot ${dot2}"></span>${shortName}${st2==='exempt'?'<span class="sb-exempt">免填</span>':''}
         </div>`;
       });
     });
@@ -3985,10 +4032,10 @@ function renderSidebar(){
     g.ids.forEach(id=>{
       const f=findForm(id);if(!f)return;
       const st=getStatus(id);
-      const dotC=st==='done'?'dot-done':st==='draft'?'dot-draft':'dot-new';
+      const dotC=st==='done'?'dot-done':st==='draft'?'dot-draft':st==='exempt'?'dot-exempt':'dot-new';
       const shortName=f.name.length>14?f.name.slice(0,14)+'…':f.name;
       html+=`<div class="sidebar-item${APP.currentFormId===id?' active':''}" onclick="openForm('${id}')">
-        <span class="sidebar-dot ${dotC}"></span>${shortName}
+        <span class="sidebar-dot ${dotC}"></span>${shortName}${st==='exempt'?'<span class="sb-exempt">免填</span>':''}
       </div>`;
     });
   });
@@ -4116,7 +4163,7 @@ function selectStudent(sid){
   html += _collGrpRenderToolbar('studentOverview', null);
   groups.forEach(g=>{
     const stats = _collGrpStats(g, function(id){ return getStudentFormStatus(id, sid); });
-    if(stats.total === 0) return; // 沒有任何表單就跳過
+    if(stats.total === 0 && !stats.exempt) return; // 沒有任何表單就跳過
     const VIEW_KEY = 'studentOverview';
     const isOpen = _collGrpIsOpen(VIEW_KEY, g.label, stats);
     const defOpen = _collGrpDefaultOpen(stats);
@@ -4126,10 +4173,10 @@ function selectStudent(sid){
     g.ids.forEach(id=>{
       const f=findForm(id);if(!f)return;
       const st=getStudentFormStatus(id,sid);
-      const dotC=st==='done'?'dot-done':st==='draft'?'dot-draft':'dot-new';
-      const stLabel=st==='done'?'✅ 已完成':st==='draft'?'✏️ 草稿中(未完成)':'⭕ 未填寫';
-      const stColor=st==='done'?'var(--green)':st==='draft'?'#0EA5E9':'var(--ink3)';
-      html+=`<div class="form-card" onclick="openForm('${id}')">
+      const dotC=st==='done'?'dot-done':st==='draft'?'dot-draft':st==='exempt'?'dot-exempt':'dot-new';
+      const stLabel=st==='done'?'✅ 已完成':st==='draft'?'✏️ 草稿中(未完成)':st==='exempt'?'➖ 免填（本次實習不需完成）':'⭕ 未填寫';
+      const stColor=st==='done'?'var(--green)':st==='draft'?'#0EA5E9':st==='exempt'?'var(--ink4)':'var(--ink3)';
+      html+=`<div class="form-card${st==='exempt'?' is-exempt':''}" onclick="openForm('${id}')">
         <div class="form-card-name" style="margin-top:4px;">${f.name}</div>
         <div class="form-card-sub">${f.sub}</div>
         <div class="form-card-meta"><span class="sidebar-dot ${dotC}" style="display:inline-block;"></span><span class="form-card-status">${stLabel}</span></div>
@@ -4145,6 +4192,11 @@ function selectStudent(sid){
 }
 
 function getStudentFormStatus(formId, sid){
+  var st=_getStudentFormStatusRaw(formId, sid);
+  if(st!=='done' && isFormExempt(formId, sid)) return 'exempt';
+  return st;
+}
+function _getStudentFormStatusRaw(formId, sid){
   // 借用 getStatus 的完整必填邏輯，先暫時把 currentStudentId 指向目標學生
   const key = formId+'_'+sid;
   const data = APP.formData[key];
@@ -4342,16 +4394,17 @@ function _collGrpWrite(viewKey, groupLabel, isOpen){
  * statusFn(id) 由呼叫者傳入,回傳 'done'/'draft'/'new'
  */
 function _collGrpStats(group, statusFn){
-  let done=0, draft=0, newF=0;
+  let done=0, draft=0, newF=0, exempt=0;
   group.ids.forEach(function(id){
     const f = findForm(id); if(!f) return;
     const st = statusFn(id);
     if(st==='done') done++;
     else if(st==='draft') draft++;
+    else if(st==='exempt') exempt++;
     else newF++;
   });
   const total = done + draft + newF;
-  return {done:done, draft:draft, newF:newF, total:total};
+  return {done:done, draft:draft, newF:newF, exempt:exempt, total:total};
 }
 /* 是否預設展開:預設「全部收起」 — 點大標題才展開;但若使用者手動設過則尊重使用者選擇 */
 function _collGrpDefaultOpen(stats){ return false; }
@@ -4401,6 +4454,7 @@ function _collGrpRenderHead(group, stats, isOpen){
   if(stats.draft > 0) chips += '<span class="stag stag-draft">✏️ '+stats.draft+'</span>';
   if(stats.newF > 0) chips += '<span class="stag stag-new">⭕ '+stats.newF+'</span>';
   if(stats.done === stats.total && stats.total > 0) chips = '<span class="stag stag-allgood">🎉 全部完成</span>';
+  if(stats.exempt > 0) chips += '<span class="stag stag-exempt">➖ 免填 '+stats.exempt+'</span>';
   return '<div class="collapsible-header" onclick="toggleCollGrp(this.parentElement.getAttribute(\'data-vk\'), this.parentElement.getAttribute(\'data-label\'))">'
     + '<span class="collapsible-caret">▶</span>'
     + '<span class="collapsible-title">'+escapeExamHtml(group.label)+'</span>'
@@ -4491,7 +4545,7 @@ function renderFormList(){
   html += _collGrpRenderToolbar('formList', sm);
   groups.forEach(g=>{
     const stats = _collGrpStats(g, function(id){ return getStatus(id); });
-    if(stats.total === 0) return;
+    if(stats.total === 0 && !stats.exempt) return;
     const VIEW_KEY = 'formList';
     const isOpen = _collGrpIsOpen(VIEW_KEY, g.label, stats);
     const defOpen = _collGrpDefaultOpen(stats);
@@ -4501,11 +4555,11 @@ function renderFormList(){
     g.ids.forEach(id=>{
       const f=findForm(id);if(!f)return;
       const st=getStatus(id);
-      const dotC=st==='done'?'dot-done':st==='draft'?'dot-draft':'dot-new';
-      const stLabel=st==='done'?'✅ 已完成':st==='draft'?'✏️ 草稿中(未完成)':'⭕ 未填寫';
-      const stColor=st==='done'?'var(--green)':st==='draft'?'#0EA5E9':'var(--ink3)';
+      const dotC=st==='done'?'dot-done':st==='draft'?'dot-draft':st==='exempt'?'dot-exempt':'dot-new';
+      const stLabel=st==='done'?'✅ 已完成':st==='draft'?'✏️ 草稿中(未完成)':st==='exempt'?'➖ 免填（本次實習不需完成）':'⭕ 未填寫';
+      const stColor=st==='done'?'var(--green)':st==='draft'?'#0EA5E9':st==='exempt'?'var(--ink4)':'var(--ink3)';
       const rolesTag=f.roles==='both'?`<span class="tag tag-both">學生＋老師</span>`:f.roles==='student'?`<span class="tag tag-student">學生填寫</span>`:`<span class="tag tag-teacher">老師填寫</span>`;
-      html+=`<div class="form-card" onclick="openForm('${id}')">
+      html+=`<div class="form-card${st==='exempt'?' is-exempt':''}" onclick="openForm('${id}')">
         <div class="form-card-name" style="margin-top:4px;">${f.name}</div>
         <div class="form-card-sub">${f.sub}</div>
         <div class="form-card-meta">${rolesTag}<span style="font-size:11px;color:${stColor};font-weight:500;">${stLabel}</span></div>
@@ -4784,6 +4838,9 @@ async function openForm(id){
   <div class="fh-meta">${f.sub}　｜　${f.roles==='both'?'學生＋老師填寫':f.roles==='student'?'學生填寫':'老師填寫'}</div>
   </div>`;
   html+=studentBanner;
+  if(isFormExempt(id)){
+    html+='<div style="background:var(--bg-soft);border:1px dashed var(--ink4);border-radius:var(--r);padding:8px 14px;margin-bottom:1rem;font-size:12px;color:var(--ink2);">➖ <b>免填表單</b>：管理者已將此表單設為本次實習「不需完成」，不列入完成率與未填提醒；如仍有需要，仍可照常填寫。</div>';
+  }
 
   // 表單填寫進度條(掛在表單上方,自動統計已填欄位;對學生視角不計入老師欄位)
   // ─── 隱藏進度條的規則(依角色 × 表單) ───
@@ -14315,6 +14372,18 @@ function renderAdmin(){
       </div>
     </div>
 
+    <!-- ★ 表單菜單客製化（依學生） -->
+    <div class="admin-card">
+      <div class="admin-card-head">📋 表單菜單客製化（依學生勾選需完成的表單）</div>
+      <div class="admin-card-body">
+        <div style="font-size:12px;color:var(--ink2);line-height:1.7;margin-bottom:10px;">
+          依每位學生的實習期間長短，勾選「學習評估表單」與「個案報告評分」中<b>需要完成</b>的表單。<br>
+          <span style="color:var(--ink3);">☑ 勾選 = 需完成；☐ 未勾 = 免填（學生/老師端仍看得到、可填寫，但不列入完成率、未填提醒與班級統計）。其他區塊（DOPS、EPA、筆試、課後測驗、總評值）不受影響。</span>
+        </div>
+        <div id="form-menu-box"></div>
+      </div>
+    </div>
+
     <!-- 班級設定：班級統整 PDF 表頭「學期」 -->
     <div class="admin-card">
       <div class="admin-card-head">班級設定（班級統整 PDF 表頭「學期」）</div>
@@ -14346,6 +14415,7 @@ function renderAdmin(){
   </div>`;
   mc.innerHTML=html;
   refreshStudentTable();refreshTeacherTable();refreshTopicList();refreshSpeakerList();
+  try{ renderFormMenuAdmin(); }catch(e){ console.warn('form menu',e); }
 }
 
 // 頁面載入時自動從 Google Sheets 讀取最新帳號設定（不需要 OAuth）
@@ -14424,6 +14494,124 @@ window.addEventListener('load', () => {
 /* ═══════════ CONFIG SAVE/LOAD ═══════════ */
 const CONFIG_SHEET='_系統設定';
 
+/* ═══════════ 表單菜單客製化：管理者介面 ═══════════ */
+APP._fmDraft=null;      // 編輯中的副本 {sid:[免填ids]}
+APP._fmTerm='__all__';  // 學期篩選
+function _fmOrderedSids(){
+  var all=Object.keys(APP.students||{});
+  var ord=(APP.studentOrder||[]).filter(function(x){return all.indexOf(x)>=0;});
+  all.forEach(function(x){ if(ord.indexOf(x)<0) ord.push(x); });
+  return ord;
+}
+function _fmEnsureDraft(){
+  if(APP._fmDraft) return;
+  APP._fmDraft={};
+  _fmOrderedSids().forEach(function(sid){
+    var m=APP.formMenu&&APP.formMenu[sid];
+    APP._fmDraft[sid]=(m&&Array.isArray(m.ex))?m.ex.slice():[];
+  });
+}
+function _fmIsDirty(){
+  if(!APP._fmDraft) return false;
+  return Object.keys(APP._fmDraft).some(function(sid){
+    var m=APP.formMenu&&APP.formMenu[sid];
+    var a=((m&&m.ex)||[]).slice().sort().join(','), b=APP._fmDraft[sid].slice().sort().join(',');
+    return a!==b;
+  });
+}
+function renderFormMenuAdmin(){
+  var box=document.getElementById('form-menu-box'); if(!box) return;
+  _fmEnsureDraft();
+  var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  var sids=_fmOrderedSids();
+  var terms=[]; sids.forEach(function(sid){var t=(typeof getStudentTerm==='function')?getStudentTerm(sid):''; if(t&&terms.indexOf(t)<0) terms.push(t);});
+  if(APP._fmTerm!=='__all__' && terms.indexOf(APP._fmTerm)<0) APP._fmTerm='__all__';
+  var shown=sids.filter(function(sid){ return APP._fmTerm==='__all__' || ((typeof getStudentTerm==='function')?getStudentTerm(sid):'')===APP._fmTerm; });
+
+  var h='';
+  h+='<div class="admin-row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">';
+  h+='<label style="font-size:12px;color:var(--ink2);">學期／梯次：</label>';
+  h+='<select onchange="APP._fmTerm=this.value;renderFormMenuAdmin()" style="max-width:240px;padding:6px 8px;border:1px solid var(--border);border-radius:var(--r);font-size:12px;">';
+  h+='<option value="__all__"'+(APP._fmTerm==='__all__'?' selected':'')+'>全部學生（'+sids.length+' 位）</option>';
+  terms.forEach(function(t){ var c=sids.filter(function(sid){return getStudentTerm(sid)===t;}).length; h+='<option value="'+esc(t)+'"'+(APP._fmTerm===t?' selected':'')+'>'+esc(t)+'（'+c+' 位）</option>'; });
+  h+='</select>';
+  h+='<span style="flex:1;"></span>';
+  h+='<button class="btn-add" onclick="saveFormMenu()">💾 儲存菜單</button>';
+  h+='<button class="fm-mini" onclick="APP._fmDraft=null;renderFormMenuAdmin()" title="放棄尚未儲存的變更">↺ 還原</button>';
+  h+='</div>';
+  h+='<div id="fm-dirty" style="font-size:11px;color:var(--red);margin-bottom:6px;'+(_fmIsDirty()?'':'display:none;')+'">● 有尚未儲存的變更，請按「儲存菜單」同步給學生與老師。</div>';
+
+  if(!shown.length){ box.innerHTML=h+'<div style="font-size:12px;color:var(--ink3);padding:10px;">尚無學生帳號。</div>'; return; }
+
+  h+='<div style="overflow:auto;max-height:520px;border:1px solid var(--border);border-radius:var(--r);">';
+  h+='<table class="fm-tbl"><thead>';
+  h+='<tr class="fm-grp"><th rowspan="2" style="left:0;z-index:2;text-align:left;">學生</th><th rowspan="2">快速設定</th>';
+  FORM_MENU_GROUPS.forEach(function(g){ h+='<th colspan="'+g.ids.length+'">'+esc(g.label)+'</th>'; });
+  h+='<th rowspan="2">需完成</th></tr><tr>';
+  FORM_MENU_IDS.forEach(function(id){
+    var f=findForm(id); var full=f?f.name:id;
+    h+='<th title="'+esc(full)+'"><div>'+esc(FORM_MENU_SHORT[id]||id)+'</div>'
+      +'<div style="margin-top:3px;"><button class="fm-mini" style="padding:0 5px;" onclick="fmToggleCol(\''+id+'\')" title="整欄切換（目前篩選的學生）">整欄</button></div></th>';
+  });
+  h+='</tr></thead><tbody>';
+  shown.forEach(function(sid){
+    var acc=APP.students[sid]||{}; var ex=APP._fmDraft[sid]||[];
+    var need=FORM_MENU_IDS.length-ex.filter(function(x){return FORM_MENU_IDS.indexOf(x)>=0;}).length;
+    h+='<tr><td class="fm-name">'+esc(acc.name||sid)+'<div style="font-size:10px;color:var(--ink4);font-weight:400;">'+esc(sid)+'</div></td>';
+    h+='<td><button class="fm-mini" onclick="fmSetRow(\''+esc(sid)+'\',true)">全選</button> <button class="fm-mini" onclick="fmSetRow(\''+esc(sid)+'\',false)">全不選</button></td>';
+    FORM_MENU_IDS.forEach(function(id){
+      var on=ex.indexOf(id)<0;
+      h+='<td class="'+(on?'':'fm-off')+'"><input type="checkbox"'+(on?' checked':'')+' onchange="fmSetCell(\''+esc(sid)+'\',\''+id+'\',this.checked)"></td>';
+    });
+    h+='<td style="font-weight:700;color:var(--primary);">'+need+' / '+FORM_MENU_IDS.length+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  h+='<div style="font-size:11px;color:var(--ink3);margin-top:6px;">💡 新增的學生預設「全部需完成」。「整欄」會切換目前篩選學期內所有學生該欄的勾選。</div>';
+  box.innerHTML=h;
+}
+function fmSetCell(sid,id,on){
+  _fmEnsureDraft();
+  var ex=APP._fmDraft[sid]||(APP._fmDraft[sid]=[]);
+  var i=ex.indexOf(id);
+  if(on && i>=0) ex.splice(i,1);
+  if(!on && i<0) ex.push(id);
+  renderFormMenuAdmin();
+}
+function fmSetRow(sid,on){
+  _fmEnsureDraft();
+  APP._fmDraft[sid]=on?[]:FORM_MENU_IDS.slice();
+  renderFormMenuAdmin();
+}
+function fmToggleCol(id){
+  _fmEnsureDraft();
+  var sids=_fmOrderedSids().filter(function(sid){ return APP._fmTerm==='__all__' || getStudentTerm(sid)===APP._fmTerm; });
+  // 只要目前有人是「需完成」→ 全部改免填；否則全部改需完成
+  var anyOn=sids.some(function(sid){ return (APP._fmDraft[sid]||[]).indexOf(id)<0; });
+  sids.forEach(function(sid){
+    var ex=APP._fmDraft[sid]||(APP._fmDraft[sid]=[]);
+    var i=ex.indexOf(id);
+    if(anyOn && i<0) ex.push(id);
+    if(!anyOn && i>=0) ex.splice(i,1);
+  });
+  renderFormMenuAdmin();
+}
+async function saveFormMenu(){
+  _fmEnsureDraft();
+  var now=Date.now(), n=0;
+  if(!APP.formMenu) APP.formMenu={};
+  Object.keys(APP._fmDraft).forEach(function(sid){
+    var nx=APP._fmDraft[sid].filter(function(x){return FORM_MENU_IDS.indexOf(x)>=0;});
+    var cur=APP.formMenu[sid];
+    var a=((cur&&cur.ex)||[]).slice().sort().join(','), b=nx.slice().sort().join(',');
+    if(a!==b || !cur){ APP.formMenu[sid]={ex:nx, at:now}; n++; }
+  });
+  try{ localStorage.setItem('form_menu', JSON.stringify(APP.formMenu)); }catch(e){}
+  APP._fmDraft=null;
+  renderFormMenuAdmin();
+  await saveConfigToSheets();
+  if(n) toast('✓ 已更新 '+n+' 位學生的表單菜單');
+}
+
 async function saveConfigToSheets(){
   // ★ FIX v19.2: 舊版用 iframe form POST(form-urlencoded)送出,GAS v19 的 doPost 只吃 JSON
   //   且沒帶 sessionToken → saveConfig 從來沒成功過。改走 callBackend。
@@ -14456,7 +14644,8 @@ async function saveConfigToSheets(){
     courseTopics:APP.courseTopics, courseSpeakers:APP.courseSpeakers,
     cohortTerm:APP.cohortTerm||'', cohortTermAt:APP.cohortTermAt||0,
     defaultNewTerm:APP.defaultNewTerm||'',
-    studentOrder:APP.studentOrder||[], teacherOrder:APP.teacherOrder||[]
+    studentOrder:APP.studentOrder||[], teacherOrder:APP.teacherOrder||[],
+    formMenu:APP.formMenu||{}
   };
   const configStr = JSON.stringify(config);
 
@@ -14509,6 +14698,24 @@ function applyConfig(cfg){
   }
   if(cfg.studentOrder && cfg.studentOrder.length>0) APP.studentOrder=cfg.studentOrder;
   if(cfg.teacherOrder && cfg.teacherOrder.length>0) APP.teacherOrder=cfg.teacherOrder;
+  // ★ 表單菜單：逐位學生比對時間戳，較新者勝（避免舊雲端資料蓋掉剛改的設定）
+  if(cfg.formMenu && typeof cfg.formMenu==='object'){
+    if(!APP.formMenu) APP.formMenu={};
+    var _fmChanged=false;
+    Object.keys(cfg.formMenu).forEach(function(sid){
+      var r=cfg.formMenu[sid]; if(!r||!Array.isArray(r.ex)) return;
+      var l=APP.formMenu[sid];
+      if(!l || (+r.at||0) >= (+l.at||0)){
+        if(!l || JSON.stringify(l.ex)!==JSON.stringify(r.ex)) _fmChanged=true;
+        APP.formMenu[sid]={ex:r.ex.slice(), at:+r.at||0};
+      }
+    });
+    try{ localStorage.setItem('form_menu', JSON.stringify(APP.formMenu)); }catch(e){}
+    if(_fmChanged && APP.currentUser){
+      try{ renderSidebar(); }catch(e){}
+      try{ if(typeof updateQuickNav==='function') updateQuickNav(); }catch(e){}
+    }
+  }
   // ★ v1.6 學期分類：只有伺服器版本較新才覆蓋，避免舊值蓋掉本機剛改的分類
   // ★ FIX v1.6.1：改為「逐筆合併」而非整包覆蓋。
   //   舊版 APP.studentTerms=cfg.studentTerms 是整個 map 換掉，且比較基準是各裝置
@@ -15865,15 +16072,17 @@ function cohortSections(students){
     var html='';
     var totalForms=FORMS.length;
     var perStu=students.map(function(s){
-      var done=0,draft=0;
+      var done=0,draft=0,ex=0;
       FORMS.forEach(function(f){
         var st=getStudentFormStatus(f.id,s.sid);
-        if(st==='done')done++; else if(st==='draft')draft++;
+        if(st==='done')done++; else if(st==='draft')draft++; else if(st==='exempt')ex++;
       });
-      return {name:s.name, done:done, draft:draft, pct:Math.round(done/totalForms*100)};
+      var need=totalForms-ex;
+      return {name:s.name, done:done, draft:draft, ex:ex, need:need, pct:need>0?Math.round(done/need*100):100};
     });
     var classDone=perStu.reduce(function(a,b){return a+b.done;},0);
-    var classPct=Math.round(classDone/(totalForms*students.length||1)*100);
+    var classNeed=perStu.reduce(function(a,b){return a+b.need;},0);
+    var classPct=Math.round(classDone/(classNeed||1)*100);
     // KPI
     html+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">';
     html+='<div style="flex:1;min-width:110px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:10px 12px;"><div style="font-size:11px;color:#164539;">學生人數</div><div style="font-size:22px;font-weight:700;color:#1E3A8A;">'+students.length+'</div></div>';
@@ -15885,7 +16094,7 @@ function cohortSections(students){
     perStu.forEach(function(p){
       var col=p.pct>=80?'#059669':p.pct>=50?'#2563EB':'#D97706';
       html+='<div style="margin-bottom:8px;">';
-      html+='<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px;"><span style="font-weight:600;color:#1A2332;">'+_cohEsc(p.name)+'</span><span style="color:#64748b;">已完成 '+p.done+'／'+totalForms+'（'+p.pct+'%）'+(p.draft?'，草稿 '+p.draft:'')+'</span></div>';
+      html+='<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px;"><span style="font-weight:600;color:#1A2332;">'+_cohEsc(p.name)+'</span><span style="color:#64748b;">已完成 '+p.done+'／'+p.need+'（'+p.pct+'%）'+(p.draft?'，草稿 '+p.draft:'')+(p.ex?'，免填 '+p.ex:'')+'</span></div>';
       html+='<div style="background:#EEF2F7;border-radius:6px;height:12px;overflow:hidden;"><div style="height:12px;width:'+p.pct+'%;background:'+col+';border-radius:6px;"></div></div>';
       html+='</div>';
     });
@@ -16434,7 +16643,7 @@ function cohortSections(students){
       var tr='<tr>'+_cohTd('<b>'+_cohEsc(nm)+'</b>','background:#FAFBFF;font-size:11px;');
       students.forEach(function(s){
         var st=getStudentFormStatus(fid,s.sid);
-        var mk=st==='done'?'<span style="color:#059669;font-weight:700;">✓</span>':st==='draft'?'<span style="color:#D97706;font-weight:700;">◐</span>':'<span style="color:#cbd5e1;">·</span>';
+        var mk=st==='done'?'<span style="color:#059669;font-weight:700;">✓</span>':st==='draft'?'<span style="color:#D97706;font-weight:700;">◐</span>':st==='exempt'?'<span style="color:#94a3b8;font-size:10px;">免</span>':'<span style="color:#cbd5e1;">·</span>';
         var d=cohortForm(fid,s.sid);
         var extra=snip(d[keyField]);
         tr+=_cohTd(mk+(extra?'<div style="font-size:9px;color:#64748b;line-height:1.3;">'+extra+'</div>':''),'text-align:center;');
@@ -16470,7 +16679,7 @@ function cohortSections(students){
         var row='<tr>'+_cohTd(_cohEsc(short),'font-size:11px;');
         students.forEach(function(s){
           var st=getStudentFormStatus(id,s.sid);
-          var mk=st==='done'?'<span style="color:#059669;font-weight:700;">✓</span>':st==='draft'?'<span style="color:#D97706;font-weight:700;">◐</span>':'<span style="color:#cbd5e1;">·</span>';
+          var mk=st==='done'?'<span style="color:#059669;font-weight:700;">✓</span>':st==='draft'?'<span style="color:#D97706;font-weight:700;">◐</span>':st==='exempt'?'<span style="color:#94a3b8;font-size:10px;">免</span>':'<span style="color:#cbd5e1;">·</span>';
           row+=_cohTd(mk,'text-align:center;');
         });
         body+=row+'</tr>';
@@ -18012,7 +18221,7 @@ function renderStatusSection(filterStatus){
         var f=findForm(id); if(!f) return;
         var st=getStatus(id);
         var stLabel=st==='done'?'✅ 已完成':st==='draft'?'✏️ 草稿中（未完成）':'⭕ 未填寫';
-        var stColor=st==='done'?'var(--green)':st==='draft'?'#0EA5E9':'var(--ink3)';
+        var stColor=st==='done'?'var(--green)':st==='draft'?'#0EA5E9':st==='exempt'?'var(--ink4)':'var(--ink3)';
         var dlBtn=st==='done'
           ?`<button onclick="event.stopPropagation();checkAndDownloadPDF('${f.id}')" style="margin-top:8px;width:100%;padding:6px 0;background:var(--green);color:#fff;border:none;border-radius:var(--r);font-size:11px;font-weight:600;cursor:pointer;letter-spacing:.3px;" onmouseover="this.style.opacity='.8'" onmouseout="this.style.opacity='1'">⬇ 下載 PDF</button>`
           :'';
