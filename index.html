@@ -2554,6 +2554,8 @@ const FORMS=[
   {id:'F13',num:'貳拾',name:'書面個案報告評分表',sub:'書面報告 100分',roles:'both'},
   {id:'F14',num:'貳拾壹',name:'個案報告 PPT 評分表',sub:'口頭報告評分',roles:'both'},
   {id:'D04',num:'貳拾貳',name:'DOPS：呼吸器脫離測量',sub:'Weaning Index',roles:'both'},
+  {id:'E01',num:'貳拾參(1)',name:'EPA (1)：提供病人藥物吸入治療照護',sub:'即時評量',roles:'both'},
+  {id:'E03',num:'貳拾參(2)',name:'EPA (10)：侵襲性呼吸器脫離照護',sub:'即時評量',roles:'both'},
   {id:'F15',num:'貳拾伍',name:'實習課程評值表',sub:'學習態度+技能+溝通',roles:'both'},
   {id:'F16',num:'貳拾陸',name:'Learning-Style 評估表',sub:'學習風格自我評估',roles:'student'},
   {id:'F-PRE',num:'筆試(前)',name:'前測',sub:'每題4分．25題．60分及格',roles:'student'},
@@ -3573,6 +3575,9 @@ const REQUIRED_STUDENT_FIELDS = {
   D04: ['s_name','school','s_date','intern_cat','complexity']
     .concat(Array.from({length:34},function(_,i){return 'D04_i'+(i+1);}))
     .concat(['score_grade','result','s_feeling','t_fb','s_sign','s_sign_date','t_sign','t_sign_date']),
+  // EPA（注意：__sc_any 是虛擬必填，由 getStatus 特例處理 e0X_sc 至少一項）
+  E01: ['s_name','school','s_date','intern_cat','__sc_any','epa_level','t_fb','t_sign','t_sign_date'],
+  E03: ['s_name','school','s_date','intern_cat','__sc_any','epa_level','t_fb','t_sign','t_sign_date'],
   // F15 實習課程評值（依「高一實習總分評值項目」：態度 5 題 25%／知識技能 10 題 50%／溝通態度 5 題 25%）
   //   f15_att_* / f15_skl_* / f15_com_*  = 指導老師評分（老師欄位）
   //   f15s_att_* / f15s_skl_* / f15s_com_* = 學生自評（學生欄位）
@@ -3934,6 +3939,8 @@ function renderSidebar(){
       {label:'學習評估表單',ids:['F11','F01A','F01B','F02','F04M','F06M','F07M','F08','F09','F10A','F12']},
       {label:'個案報告評分',ids:['F13','F14']},
       {label:'DOPS 操作技術評核',ids:['D04']},
+    {label:'EPA 可信賴專業活動',ids:['E01','E03']},
+      {label:'EPA 可信賴專業活動',ids:['E01','E03']},
       {label:'核心課程-課後測驗',ids:['F-CT01']},
       {label:'實習課程總評值',ids:['F15']},
     ];
@@ -3964,6 +3971,7 @@ function renderSidebar(){
     {label:'學習評估表單',ids:['F11','F01A','F01B','F02','F04M','F06M','F07M','F08','F09','F10A','F12']},
     {label:'個案報告評分',ids:['F13','F14']},
     {label:'DOPS 操作技術評核',ids:['D04']},
+    {label:'EPA 可信賴專業活動',ids:['E01','E03']},
     {label:'核心課程-課後測驗',ids:['F-CT01']},
     {label:'實習課程總評值',ids:['F15']},
   ];
@@ -4101,6 +4109,7 @@ function selectStudent(sid){
     {label:'學習評估表單',ids:['F11','F01A','F01B','F02','F04M','F06M','F07M','F08','F09','F10A','F12']},
     {label:'個案報告評分',ids:['F13','F14']},
     {label:'DOPS 操作技術評核',ids:['D04']},
+    {label:'EPA 可信賴專業活動',ids:['E01','E03']},
     {label:'核心課程-課後測驗',ids:['F-CT01']},
     {label:'實習課程總評值',ids:['F15']},
   ];
@@ -4454,6 +4463,7 @@ function renderFormList(){
     {label:'學習評估表單',count:'11份',ids:['F11','F01A','F01B','F02','F04M','F06M','F07M','F08','F09','F10A','F12']},
     {label:'個案報告評分',count:'2份',ids:['F13','F14']},
     {label:'DOPS 操作技術評核',count:'1份',ids:['D04']},
+    {label:'EPA 可信賴專業活動',count:'2份',ids:['E01','E03']},
     {label:'核心課程-課後測驗',count:'1份',ids:['F-CT01']},
     {label:'實習課程總評值',count:'1份',ids:['F15']},
   ];
@@ -4783,7 +4793,7 @@ async function openForm(id){
   //            (這些表單老師沒有需要填寫的欄位,或使用者明確指定不需要)
   var __role=APP.currentRole||'';
   var __hideForStudent=['F04M','F08','F09'];
-  var __hideForTeacher=['F01A','F-PRE','F-POST','F16','F-CT01'];
+  var __hideForTeacher=['F01A','F-PRE','F-POST','F16','F-CT01','E01','E03'];
   var __hideProgress=false;
   if(__role==='student' && __hideForStudent.indexOf(id)>=0) __hideProgress=true;
   if((__role==='teacher'||__role==='admin') && __hideForTeacher.indexOf(id)>=0) __hideProgress=true;
@@ -8647,6 +8657,9 @@ function buildPDFContent(id,f,d,val,row,section,studentName,studentSchool,chk){
     // ── 老師回饋與簽名 ──
     html+='<div class="section-head">老師回饋</div>';
     html+='<table>';
+    if(epaTask.feedbackRef&&epaTask.feedbackRef.length>0){
+      html+='<tr><td colspan="2" style="background:#FAFBFF;border:1px solid #DDD;padding:8px 12px;font-size:10pt;"><div style="color:#555;margin-bottom:4px;">回饋參考內容：</div><ul style="margin:0 0 0 18px;padding:0;">'+epaTask.feedbackRef.map(function(x){return '<li style="margin-bottom:2px;">'+x+'</li>';}).join('')+'</ul></td></tr>';
+    }
     html+=pdfR('老師回饋',val('t_fb'),true);
     html+=pdfR('老師簽名',val('t_sign'),true);
     html+=pdfR('老師簽名日期',formatSignTs(val('t_sign_date')),true);
@@ -10190,6 +10203,7 @@ function buildFormBody(f,d,canT,formKey,canS){
     F06M:buildF06M,F07M:buildF07M,F08:buildF08,F09:buildF09,F10A:buildF10,
     F11:buildF11,F12:buildF12,F13:buildF13,F14:buildF14,
     D04:buildDOPS,
+    E01:buildEPA,E03:buildEPA,
     F15:buildF15,
     F16:buildF16,
     'F-PRE':buildExamPre,
@@ -11787,11 +11801,11 @@ function setDOPS(fid,key,val,btn){
 }
 
 /* ─── EPA ─── */
-const EPA_NAMES={E01:'(6) 侵襲性呼吸器初始設定及照護',E02:'(8) 使用呼吸器病人之緊急處置',E03:'(10) 侵襲性呼吸器病人之脫離照護'};
+const EPA_NAMES={E01:'(1) 提供病人藥物吸入治療照護',E03:'(10) 侵襲性呼吸器病人之脫離照護'};
 
 const EPA_TASKS={
-  E01:{steps:['辨識醫囑及病人','執行相關感染管制規定','評估主客觀資料，辨識呼吸衰竭原因及病人的需求','選擇呼吸器、潮濕設備','設定呼吸器參數','照護過程進行監測','評值呼吸器使用後病人結果','提供醫療團隊資訊或記錄病歷'],limit:'呼吸器病人的常規檢視非適用範圍',trustNote:'UGY信賴等級最高至Level 2',scenarios:['COPD','ARDS','術後','心血管','腦神經','其他'],skey:'e01_sc'},
-  E02:{steps:['辨識病人','執行相關感染管制規定','評估主客觀資料，辨識病人需求','辨識緊急狀態原因','排除異常','處理過程進行監測','評值呼吸器緊急處置結果','提供醫療團隊資訊或記錄病歷'],limit:'使用負壓呼吸器的病人非適用範圍',trustNote:'UGY信賴等級最高至Level 2',scenarios:['氣道分泌物','管路漏氣','積水'],skey:'e02_sc'},
+  E01:{steps:['辨識醫囑及病人','執行相關感染管制規定','辨識藥物與治療適應症，評估主客觀資料','選擇霧化設備及評估吸藥輔助器的需求','執行藥物吸入治療及衛教指導','評值藥物吸入治療結果','提供醫療團隊資訊（如：參與查房討論）或記錄病歷'],limit:'常規性（非首次）吸入型藥物衛教及一氧化氮（iNO）非適用範圍',trustNote:'UGY信賴等級最高至Level 2',scenarios:['小容積噴霧器（Small volume nebulizer，SVN）','單一劑量吸入劑（Metered-dose inhaler，MDI）','緩釋型氣霧吸入劑（Soft moist inhaler，SMI）','乾粉吸入劑（Dry powder inhaler，DPI）','超音波噴霧器（Ultrasonic nebulizer，USN）','振盪式篩孔霧化器（Vibrating mesh nebulizer，VMN）','其他'],skey:'e01_sc',
+       feedbackRef:['辨識醫囑及病人正確性','遵守感染管制規定','評估病人主客觀資料、呼吸問題及處置適應症','選用適當設備及功能測試','正確執行處置流程步驟（含衛教指導）','評值處置後之反應','觀察是否以病人為中心之照護，與醫療團隊充分溝通合作（參考對應之核心能力，綜合判斷是否能勝任專業活動）']},
   E03:{steps:['辨識醫囑及病人','執行相關感染管制規定','評估主客觀資料，呼吸衰竭的原因是否已排除','評估病人脫離能力','選擇脫離方式與所需設備','脫離過程進行監測','評估脫離後結果','提供醫療團隊資訊或記錄病歷'],limit:'常規呼吸器脫離訓練或非侵襲性呼吸器脫離情境非適用範圍',trustNote:'UGY信賴等級最高至Level 2',scenarios:['COPD','ARDS','術後','心血管','腦神經','其他'],skey:'e03_sc'}
 };
 
@@ -11823,22 +11837,23 @@ function buildEPA(f,d,canT,fkey,canS){
         // 其他：文字輸入框
         var othersVal=d[task.skey+'_others']||'';
         var othOC="APP.formData['"+fid+"']=APP.formData['"+fid+"']||{};APP.formData['"+fid+"']['"+task.skey+"_others']=this.value";
-        var othChkOC="var a=[];try{a=JSON.parse((APP.formData['"+fid+"']||{})['"+task.skey+"']||'[]');}catch(e){}if(this.checked){if(a.indexOf('其他')<0)a.push('其他');}else{a=a.filter(function(x){return x!=='其他';});}APP.formData['"+fid+"']=APP.formData['"+fid+"']||{};APP.formData['"+fid+"']['"+task.skey+"']=JSON.stringify(a);";
+        var othChkOC="setEPAScenario('"+fid+"','"+task.skey+"','其他',this.checked)";
         var othChk=saved.indexOf('其他')>=0?'checked':'';
         h+='<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">';
         var othDis=(!canT)?' disabled':'';
         var othOpacity=(!canT)?'opacity:0.6;':'';
-        h+='<label class="check-item" style="'+othOpacity+'"><input type="checkbox" '+othChk+othDis+' data-fid="'+fid+'" data-key="'+task.skey+'_check" data-teacher="1" onchange="'+othChkOC+'" style="accent-color:var(--blue);"> 其他：</label>';
+        h+='<label class="check-item" style="'+othOpacity+'"><input type="checkbox" '+othChk+othDis+' data-teacher="1" data-epa-sc="其他" data-epa-skey="'+task.skey+'" onchange="'+othChkOC+'" style="accent-color:var(--blue);"> 其他：</label>';
         h+='<input type="text" value="'+othersVal+'" placeholder="請說明（不限字數）" onchange="'+othOC+'"'+((!canT)?' disabled':'')+' data-fid="'+fid+'" data-key="'+task.skey+'_others" data-teacher="1" style="flex:1;min-width:150px;padding:4px 8px;border:1px solid var(--border);border-radius:var(--r);font-size:12px;background:'+((!canT)?'var(--cream)':'#fff')+';">';
         h+='</div>';
         return;
       }
       var chk=saved.indexOf(sc)>=0?'checked':'';
-      var oc="var a=[];try{a=JSON.parse((APP.formData['"+fid+"']||{})['"+task.skey+"']||'[]');}catch(e){}if(this.checked){if(a.indexOf('"+sc+"')<0)a.push('"+sc+"');}else{a=a.filter(function(x){return x!=='"+sc+"';});}APP.formData['"+fid+"']=APP.formData['"+fid+"']||{};APP.formData['"+fid+"']['"+task.skey+"']=JSON.stringify(a);";
-            var scDis=!canT?' disabled':'';
-      h+='<label class="check-item" style="'+((!canT)?'opacity:0.6;':'')+'"><input type="checkbox" '+chk+scDis+' data-teacher="1" onchange="'+oc+'" style="accent-color:var(--blue);"> '+sc+'</label>';
+      var oc="setEPAScenario('"+fid+"','"+task.skey+"','"+sc+"',this.checked)";
+      var scDis=!canT?' disabled':'';
+      h+='<label class="check-item" style="'+((!canT)?'opacity:0.6;':'')+'"><input type="checkbox" '+chk+scDis+' data-teacher="1" data-epa-sc="'+sc+'" data-epa-skey="'+task.skey+'" onchange="'+oc+'" style="accent-color:var(--blue);"> '+sc+'</label>';
     });
     h+='</div></div></div>';
+  }
 
   // 信賴等級
   h+='<div class="card"><div class="card-head"><div class="card-head-title">可信賴等級<span class="t-badge">老師評定</span></div></div><div class="card-body">';
@@ -11847,12 +11862,12 @@ function buildEPA(f,d,canT,fkey,canS){
   lvls.forEach(function(pair){
     var lv=pair[0],desc=pair[1];
     var sel=(d['epa_level']===lv||d['epa_level']==lv);
-    var selStyle=sel?'border-color:var(--blue);background:#EBF5FB;':'';
+    var selStyle=sel?'border-color:var(--blue);background:var(--blue-soft);':'';
     // 鎖定時用 data-locked 控制，解鎖時移除，不寫死 onclick 內容
     // 鎖定時用 data-locked（CSS 控制），始終綁定正確 onclick
     var lockedAttr=canT?'':' data-locked="1"';
     var ocEPA="setEPA('"+f.id+"','"+lv+"','"+fid+"')";
-    h+='<div class="epa-level'+( sel?' sel':'')+'""  data-teacher="1"'+lockedAttr+' id="'+f.id+'_lv'+lv+'" onclick="'+ocEPA+'" style="'+selStyle+'">';
+    h+='<div class="epa-level'+( sel?' sel':'')+'" data-teacher="1"'+lockedAttr+' id="'+f.id+'_lv'+lv+'" onclick="'+ocEPA+'" style="'+selStyle+'">';
     h+='<div style="width:24px;height:24px;border-radius:50%;border:2px solid '+(sel?'var(--blue)':'var(--border)')+';background:'+(sel?'var(--blue)':'#fff')+';display:flex;align-items:center;justify-content:center;flex-shrink:0;">';
     h+=sel?'<span style="color:#fff;font-size:12px;font-weight:700;">✓</span>':'';
     h+='</div>';
@@ -11865,6 +11880,13 @@ function buildEPA(f,d,canT,fkey,canS){
 
   // 記錄與回饋（EPA 只有老師回饋，無學生觀察紀錄和簽名）
   h+='<div class="card"><div class="card-head"><div class="card-head-title">老師回饋</div></div><div class="card-body">';
+  if(task.feedbackRef&&task.feedbackRef.length>0){
+    h+='<div style="background:var(--gold-soft);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:var(--r);padding:8px 12px;margin-bottom:10px;">';
+    h+='<div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:4px;">回饋參考內容</div>';
+    h+='<ul style="font-size:12px;color:var(--ink2);margin:0 0 0 16px;padding:0;">';
+    task.feedbackRef.forEach(function(x){h+='<li style="margin-bottom:2px;">'+x+'</li>';});
+    h+='</ul></div>';
+  }
   h+='<div class="field"><label>老師回饋（不限字數）<span class="t-badge">老師</span></label>'+ta(fid,'t_fb',5,!canT)+'</div>';
   h+='<div class="g2"><div class="field"><label>老師簽名<span class="t-badge">老師</span></label>'+makeDropdown(fid,'t_sign',getTeacherList(),!canT,'請選擇老師',true)+'</div>';
   var tsdOC="APP.formData['"+fid+"']=APP.formData['"+fid+"']||{};APP.formData['"+fid+"']['t_sign_date']=this.value+' '+new Date().toLocaleTimeString('zh-TW')";
@@ -11873,6 +11895,48 @@ function buildEPA(f,d,canT,fkey,canS){
   return h;
 }
 
+/* ─── EPA 臨床情境：統一寫入（記憶體 + localStorage 草稿 + 刪除標記 + 自動儲存）───
+ * 修正:舊版 onchange 只寫 APP.formData(記憶體),沒有寫 form_drafts。
+ *      saveForm() 開頭會「用草稿無條件覆蓋記憶體」,於是第二次以後的更改
+ *      都會被上一次存下的舊草稿蓋回去 → 畫面看似點了卻不會更新/存不進去。
+ *      這裡比照 setEPA() 的做法,一次把四個地方都寫齊。 */
+function setEPAScenario(fid, skey, sc, checked){
+  var bareId = fid.indexOf('_')>=0 ? fid.split('_')[0] : fid;
+  var targetKey = (typeof getCanonicalKey==='function') ? getCanonicalKey(bareId) : fid;
+  if(!APP.formData[targetKey]) APP.formData[targetKey] = {};
+
+  var a = [];
+  try{
+    var raw = APP.formData[targetKey][skey];
+    a = Array.isArray(raw) ? raw.slice() : JSON.parse(raw || '[]');
+  }catch(e){ a = []; }
+  if(!Array.isArray(a)) a = [];
+
+  if(checked){
+    if(a.indexOf(sc) < 0) a.push(sc);
+  } else {
+    a = a.filter(function(x){ return x !== sc; });
+  }
+  var json = JSON.stringify(a);
+  APP.formData[targetKey][skey] = json;
+
+  // ★ 關鍵:同步寫入 localStorage 草稿,草稿才不會是舊的
+  try{
+    var drafts = JSON.parse(localStorage.getItem('form_drafts') || '{}');
+    if(!drafts[targetKey]) drafts[targetKey] = {};
+    drafts[targetKey][skey] = json;
+    localStorage.setItem('form_drafts', JSON.stringify(drafts));
+  }catch(e){}
+
+  // ★ 全部取消勾選時標記為已刪除,避免下次雲端同步把舊選項復活
+  if(a.length === 0){
+    if(typeof markFieldDeleted === 'function') markFieldDeleted(targetKey, skey);
+  } else {
+    if(typeof unmarkFieldDeleted === 'function') unmarkFieldDeleted(targetKey, skey);
+  }
+
+  // ★ 觸發自動儲存(舊版沒有 data-fid/data-key,全域 change 監聽抓不到 → 從不觸發)
+  if(typeof scheduleAutoSave === 'function') scheduleAutoSave(bareId);
 }
 
 function setEPA(fid,lv,fid2){
@@ -11913,7 +11977,7 @@ function setEPA(fid,lv,fid2){
     var isSel = (!isToggleOff && thisLv===String(lv));
     // 更新外框樣式
     el.style.borderColor=isSel?'var(--blue)':'var(--border)';
-    el.style.background=isSel?'#EBF5FB':'';
+    el.style.background=isSel?'var(--blue-soft)':'';
     // 更新圓形圖示（第一個子元素）
     var circle=el.querySelector('div:first-child');
     if(circle){
@@ -16154,7 +16218,26 @@ function cohortSections(students){
       dBody+=row+'</tr>';
     });
     html+=_cohTbl(dHead,dBody);
-    secs.push({id:'dopsepa', title:'⑥ DOPS 完成度與分數', html:html});
+    // EPA 表
+    html+='<div style="font-size:13px;font-weight:700;color:#991B1B;margin:12px 0 4px;">EPA 可信賴專業活動（信賴等級 1–5；UGY 上限 Level 2）</div>';
+    var eHead='<tr>'+_cohTh('學生')+epas.map(function(f){
+      var parts=f.name.replace('EPA ','').split('：');   // 例:['(1)','提供病人藥物吸入治療照護']
+      var label='<b>'+parts[0]+'</b>'+(parts[1]?'<br><span style="font-weight:400;font-size:11px;">'+parts[1]+'</span>':'');
+      return '<th style="background:#164539;color:#fff;padding:6px 8px;border:1px solid #cbd5e1;font-weight:600;">'+label+'</th>';
+    }).join('')+'</tr>';
+    var eBody='';
+    students.forEach(function(s){
+      var row='<tr>'+_cohTd('<b>'+_cohEsc(s.name)+'</b>','background:#FAFBFF;');
+      epas.forEach(function(f){
+        var lv=cohortEpaLevel(s.sid,f.id);
+        var st=getStudentFormStatus(f.id,s.sid);
+        var cell = lv ? '<span style="font-weight:700;color:#1F5F4B;">Level '+_cohEsc(lv)+'</span>' : (st==='draft'?'<span style="color:#D97706;">填寫中</span>':'<span style="color:#bbb;">未評</span>');
+        row+=_cohTd(cell,'text-align:center;');
+      });
+      eBody+=row+'</tr>';
+    });
+    html+=_cohTbl(eHead,eBody);
+    secs.push({id:'dopsepa', title:'⑥ DOPS／EPA 完成度與分數', html:html});
   })();
 
   /* 7) 教師評分型表單（臨床表現 / CbD / 360 / 實習總評值） */
@@ -16372,6 +16455,7 @@ function cohortSections(students){
       {label:'學習評估',ids:['F11','F01A','F01B','F02','F04M','F06M','F07M','F08','F09','F10A','F12']},
       {label:'個案報告',ids:['F13','F14']},
       {label:'DOPS',ids:['D04']},
+      {label:'EPA',ids:['E01','E03']},
       {label:'課後測驗',ids:['F-CT01']},
       {label:'總評值',ids:['F15']}
     ];
@@ -17872,6 +17956,7 @@ function renderStatusSection(filterStatus){
     {label:'學習評估表單',ids:['F11','F01A','F01B','F02','F04M','F06M','F07M','F08','F09','F10A','F12']},
     {label:'個案報告評分',ids:['F13','F14']},
     {label:'DOPS 操作技術評核',ids:['D04']},
+    {label:'EPA 可信賴專業活動',ids:['E01','E03']},
     {label:'核心課程-課後測驗',ids:['F-CT01']},
     {label:'實習課程總評值',ids:['F15']}
   ];
