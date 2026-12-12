@@ -3939,7 +3939,6 @@ function renderSidebar(){
       {label:'學習評估表單',ids:['F11','F01A','F01B','F02','F04M','F06M','F07M','F08','F09','F10A','F12']},
       {label:'個案報告評分',ids:['F13','F14']},
       {label:'DOPS 操作技術評核',ids:['D04']},
-    {label:'EPA 可信賴專業活動',ids:['E01','E03']},
       {label:'EPA 可信賴專業活動',ids:['E01','E03']},
       {label:'核心課程-課後測驗',ids:['F-CT01']},
       {label:'實習課程總評值',ids:['F15']},
@@ -11831,7 +11830,7 @@ function buildEPA(f,d,canT,fkey,canS){
   // 臨床情境複選
   if(task.scenarios&&task.scenarios.length>0){
     var saved=[];try{saved=JSON.parse(d[task.skey]||'[]');}catch(e){}
-    h+='<div class="card"><div class="card-head"><div class="card-head-title">臨床情境（可複選）<span class="t-badge">老師評定</span></div></div><div class="card-body"><div class="check-group" style="flex-wrap:wrap;gap:10px;">';
+    h+='<div class="card"><div class="card-head"><div class="card-head-title">臨床情境（可複選）<span class="t-badge">老師評定</span></div></div><div class="card-body"><div class="epa-sc-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:4px 16px;align-items:start;">';
     task.scenarios.forEach(function(sc){
       if(sc==='其他'){
         // 其他：文字輸入框
@@ -11839,11 +11838,11 @@ function buildEPA(f,d,canT,fkey,canS){
         var othOC="APP.formData['"+fid+"']=APP.formData['"+fid+"']||{};APP.formData['"+fid+"']['"+task.skey+"_others']=this.value";
         var othChkOC="setEPAScenario('"+fid+"','"+task.skey+"','其他',this.checked)";
         var othChk=saved.indexOf('其他')>=0?'checked':'';
-        h+='<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">';
+        h+='<div style="grid-column:1/-1;display:flex;align-items:flex-start;gap:6px;margin-top:2px;">';
         var othDis=(!canT)?' disabled':'';
         var othOpacity=(!canT)?'opacity:0.6;':'';
-        h+='<label class="check-item" style="'+othOpacity+'"><input type="checkbox" '+othChk+othDis+' data-teacher="1" data-epa-sc="其他" data-epa-skey="'+task.skey+'" onchange="'+othChkOC+'" style="accent-color:var(--blue);"> 其他：</label>';
-        h+='<input type="text" value="'+othersVal+'" placeholder="請說明（不限字數）" onchange="'+othOC+'"'+((!canT)?' disabled':'')+' data-fid="'+fid+'" data-key="'+task.skey+'_others" data-teacher="1" style="flex:1;min-width:150px;padding:4px 8px;border:1px solid var(--border);border-radius:var(--r);font-size:12px;background:'+((!canT)?'var(--cream)':'#fff')+';">';
+        h+='<label class="check-item" style="flex-shrink:0;'+othOpacity+'"><input type="checkbox" '+othChk+othDis+' data-teacher="1" data-epa-sc="其他" data-epa-skey="'+task.skey+'" onchange="'+othChkOC+'" style="accent-color:var(--blue);"> 其他：</label>';
+        h+='<div style="flex:1;min-width:0;">'+ta(fid,task.skey+'_others',2,!canT,'請說明（不限字數）').replace('<textarea ','<textarea data-teacher="1" ')+'</div>';
         h+='</div>';
         return;
       }
