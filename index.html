@@ -974,6 +974,62 @@ input[type="date"]{
   .form-grid{grid-template-columns:repeat(2,1fr);}
 }
 /* ══════════════════════════════════════════════════ */
+
+/* ═══════════ 老師待辦留言板 ═══════════ */
+.qnav-todo{display:none;border:1px solid var(--teacher);color:#fff;background:var(--teacher);font-weight:600;}
+.qnav-todo.show{display:inline-block;}
+.qnav-todo:hover{background:var(--teacher2);}
+.qnav-todo.calm{background:#fff;color:var(--teacher);border-color:var(--teacher-line);}
+.tb-strip{display:none;flex:1 1 100%;align-items:center;gap:10px;background:var(--teacher-soft);border:1px solid var(--teacher-line);border-radius:var(--r);padding:6px 10px;font-size:13px;color:var(--ink);min-width:0;}
+.tb-strip.show{display:flex;}
+.tb-strip-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;}
+.tb-strip-txt b{color:var(--teacher2);margin-right:6px;}
+.tb-board{background:var(--paper);border:1px solid var(--teacher-line);border-radius:var(--r2);box-shadow:var(--shadow-sm);margin-bottom:1.25rem;overflow:hidden;text-align:left;}
+.tb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 16px;background:var(--teacher-soft);border-bottom:1px solid var(--teacher-line);}
+.tb-title{font-family:var(--ff-serif);font-size:15px;font-weight:600;color:var(--teacher2);}
+.tb-sub{font-size:12px;color:var(--ink3);}
+.tb-body{padding:12px 16px 14px;}
+.tb-empty{font-size:13px;color:var(--ink3);padding:4px 0;}
+.tb-item{border:1px solid var(--border);border-radius:var(--r);padding:11px 13px;margin-bottom:10px;background:#fff;}
+.tb-item.unread{border-color:var(--teacher);}
+.tb-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink3);margin-bottom:4px;}
+.tb-meta b{color:var(--ink2);font-weight:600;}
+.tb-txt{font-size:14px;line-height:1.65;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;}
+.tb-tag{font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--bg-soft);color:var(--ink2);white-space:nowrap;}
+.tb-tag.red{background:var(--teacher);color:#fff;}
+.tb-tag.green{background:var(--green-soft);color:var(--primary2);}
+.tb-reply{margin-top:8px;padding:8px 11px;border-radius:var(--r);background:var(--bg-soft);}
+.tb-reply.stu{background:var(--primary-soft);margin-left:22px;}
+.tb-reply .tb-txt{font-size:13px;}
+.tb-acts{display:flex;gap:8px;margin-top:10px;align-items:flex-end;flex-wrap:wrap;}
+.tb-acts textarea{flex:1 1 200px;min-width:0;}
+.tb-board textarea{width:100%;height:40px;min-height:40px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);font-family:var(--ff-sans);font-size:14px;line-height:1.5;color:var(--ink);background:#fff;resize:vertical;}
+.tb-board .tb-compose textarea{height:72px;}
+.tb-board textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(31,95,75,.14);}
+.tb-btn{min-height:40px;padding:0 15px;border-radius:var(--r);border:1px solid var(--border);background:#fff;color:var(--ink2);font-size:13px;font-weight:600;font-family:var(--ff-sans);cursor:pointer;white-space:nowrap;}
+.tb-btn:hover{border-color:var(--ink3);}
+.tb-btn.main{background:var(--primary);border-color:var(--primary);color:#fff;}
+.tb-btn.main:hover{background:var(--primary2);}
+.tb-btn.sm{min-height:32px;padding:0 12px;font-size:12px;}
+.tb-link{background:none;border:none;color:var(--ink3);font-size:12px;text-decoration:underline;cursor:pointer;padding:2px;font-family:var(--ff-sans);}
+.tb-compose{border-bottom:1px solid var(--border2);padding-bottom:12px;margin-bottom:12px;}
+.tb-compose-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--ink2);}
+.tb-compose-row input[type=date]{width:165px !important;padding:6px 8px;border:1px solid var(--border);border-radius:var(--r);font-family:var(--ff-sans);}
+.tb-hint{font-size:12px;color:var(--ink3);margin-top:6px;}
+.tb-board details>summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:600;padding:4px 0;}
+.tb-board details[open]>summary{margin-bottom:8px;}
+.tb-err{font-size:12px;color:var(--red);margin-bottom:8px;}
+.tb-dlg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9990;display:flex;align-items:center;justify-content:center;padding:16px;}
+.tb-dlg-in{width:100%;max-width:640px;max-height:88vh;overflow-y:auto;border-radius:var(--r2);}
+.tb-dlg .tb-board{margin:0;}
+.tb-pop{text-align:left;border:1px solid var(--teacher-line);background:var(--teacher-soft);border-radius:var(--r);padding:12px 14px;margin-bottom:1.25rem;max-height:44vh;overflow-y:auto;}
+.tb-pop-h{font-size:14px;font-weight:700;color:var(--teacher2);margin-bottom:8px;}
+.tb-pop-i{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--teacher-line);}
+.tb-pop-i>div{flex:1;min-width:0;}
+.tb-pop-i .tb-txt{font-size:13px;}
+.tb-stu:empty{display:none;}
+.tb-stu{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+@media print{.tb-board,.tb-strip,.qnav-todo{display:none !important;}}
 </style>
 </head>
 <body>
@@ -1085,6 +1141,8 @@ input[type="date"]{
     <button onclick="renderStatusSection('draft')" class="qnav-btn qnav-draft" title="尚未完成的表單（包含未儲存的、以及已儲存但必填欄位還沒填齊的）">✏️ 草稿中(未完成) <b id="qnav-draft-cnt">-</b> 份</button>
 
     <button onclick="renderStatusSection('done')" class="qnav-btn qnav-done">✅ 已完成 <b id="qnav-done-cnt">-</b> 份</button>
+    <button id="qnav-todo" onclick="tbOpenDialog()" class="qnav-btn qnav-todo">📌 老師待辦</button>
+    <div id="tb-strip" class="tb-strip" role="status"></div>
   </div>
   <!-- 手機版導覽列 -->
   <!-- mobile-nav removed -->
@@ -2454,6 +2512,7 @@ function doLogout(){
   }catch(e){}
 
   APP.currentRole=null;APP.currentUser=null;APP.teacherUnlocked=false;APP.examUnlocked=false;APP.currentFormId=null;
+  tbReset(); closeNotify();
   // 也清除記憶體中的表單資料
   APP.formData = {};
   APP.historyLog = {};
@@ -2526,6 +2585,7 @@ async function enterApp(){
       '</div>';
   }
 
+  tbRefresh(true); // 老師待辦留言板：與表單同時載入，登入彈窗才來得及顯示
   // 學生 / 已選擇學生的老師才需要拉表單
   if(APP.currentRole==='student' || (APP.currentRole==='teacher' && APP.currentStudentId)){
     try{
@@ -4149,6 +4209,7 @@ function selectStudent(sid){
     <h1>📋 ${esc(acc.name)} 的學習護照</h1>
     <div class="fh-meta">${esc(acc.school)} ｜ 學號：${esc(sid)}</div>
   </div>`;
+  html += tbHostHtml(); // 老師待辦留言板
   const groups=[
     {label:'學習風格自我評估',ids:['F16']},
     {label:'筆試評估',ids:['F-PRE','F-POST']},
@@ -4521,6 +4582,7 @@ function renderFormList(){
     {label:'實習課程總評值',count:'1份',ids:['F15']},
   ];
   let html='<div class="form-list-view">';
+  html+=tbHostHtml(); // 老師待辦留言板
   // progress
   const sm=getStatusSummary();
   const pct=Math.round(sm.done/sm.total*100);
@@ -7123,7 +7185,7 @@ async function manualSync(){
   try{
     // ★ 手動同步:走「整份替換」模式,真的把雲端最新版本拉下來蓋掉本機
     //   (一般載入是 merge 保留本機草稿;但手動同步代表「我要看別台裝置最新進度」)
-    await loadAllFormsFromSheets(true);
+    await Promise.all([loadAllFormsFromSheets(true), tbRefresh(true)]);
     toast('✓ 已從雲端載入最新資料');
     if(APP.currentFormId && !APP.currentFormId.startsWith('__')){
       openForm(APP.currentFormId);
@@ -14994,6 +15056,7 @@ async function clearLocalTestData(){
   if(typeof FORMS!=='undefined' && APP.students){
     Object.keys(APP.students).forEach(function(sid){
       FORMS.forEach(function(f){ allFormKeys.add(f.id+'_'+sid); });
+      allFormKeys.add('MSGT_'+sid); allFormKeys.add('MSGS_'+sid); // 老師待辦留言板
     });
   }
 
@@ -15077,6 +15140,7 @@ async function clearAllStudentForms(){
   // 加上所有可能的 formId_sid 組合（雲端可能有但本機沒記錄）
   if(typeof FORMS!=='undefined'){
     FORMS.forEach(function(f){ formKeys.add(f.id+'_'+sid); });
+    formKeys.add('MSGT_'+sid); formKeys.add('MSGS_'+sid); // 老師待辦留言板
   }
 
   var formKeyList = Array.from(formKeys);
@@ -17714,13 +17778,15 @@ function showUnfilledNotification() {
   if (APP.currentRole !== 'student') return;
   const sm2check=getStatusSummary();
   // 只要有任何未完成的表單就顯示通知
-  if (sm2check.done === sm2check.total) return; // 全部完成才不顯示
+  const tbHas = tbThreads(TB.T,TB.S).some(t=>t.unread.length);
+  if (sm2check.done === sm2check.total && !tbHas) return; // 全部完成且沒有老師待辦才不顯示
   
   const overlay = document.createElement('div');
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9999;display:flex;align-items:center;justify-content:center;';
   const sm2=getStatusSummary();
   overlay.innerHTML = `
-    <div style="background:var(--paper);border:1px solid var(--border);border-radius:var(--r2);padding:2rem;max-width:420px;width:90%;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.2);">
+    <div style="background:var(--paper);border:1px solid var(--border);border-radius:var(--r2);padding:2rem;max-width:420px;width:90%;max-height:92vh;overflow-y:auto;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.2);">
+      <div id="tb-pop" class="tb-pop" style="display:none;"></div>
       <div style="font-size:36px;margin-bottom:.75rem;">📋</div>
       <div style="font-family:var(--ff-serif);font-size:17px;font-weight:600;margin-bottom:1rem;">學習護照完成狀況</div>
       <div style="display:flex;justify-content:center;gap:16px;margin-bottom:1.25rem;flex-wrap:wrap;">
@@ -17745,6 +17811,7 @@ function showUnfilledNotification() {
     </div>`;
   overlay.id = 'unfilled-notify';
   document.body.appendChild(overlay);
+  tbRender(); // 填入老師待辦
 }
 
 function updateQuickNav(){
@@ -17884,6 +17951,7 @@ function teacherStudentListHtml(){
         +'<div class="form-card-name">'+escapeHtml(acc.name||sid)+'</div>'
         +'<div class="form-card-sub">'+escapeHtml(acc.school||'')+'　學號：'+escapeHtml(sid)+'</div>'
         +'<div class="form-card-meta"><span style="font-size:11px;color:var(--blue);">點擊查看學習護照</span></div>'
+        +'<div class="tb-stu" data-sid="'+escapeAttr(sid)+'"></div>'
         +'</div>';
     });
     html+='</div></div></div>';
@@ -18240,6 +18308,356 @@ function renderStatusSection(filterStatus){
   // 點擊頂端狀態時，頁面永遠從最上方開始顯示
   try{ window.scrollTo({top:0, behavior:'auto'}); }catch(e){ window.scrollTo(0,0); }
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   ★ 老師待辦留言板
+   ──────────────────────────────────────────────────────────────────
+   · 沿用既有的 saveForm / loadForm，後端不需新增 action。
+   · 每位學生兩份資料，老師與學生各寫各的，避免互相覆蓋：
+       MSGT_<學號>  老師寫入：m_<id> = 待辦或留言
+       MSGS_<學號>  學生寫入：m_<id> = 回覆；r_<id> = 該則留言的已讀時間
+   · 待辦底下只要有「任何一則老師留言未讀」，就會持續顯示給學生；
+     老師在已讀的待辦再補一則留言，該待辦會重新出現。
+   · 畫面開著時每 15 秒向雲端查一次；分頁切到背景時暫停。
+   ════════════════════════════════════════════════════════════════════ */
+var TB_POLL_MS=15000, TB_MAX_TEXT=500, TB_MAX_DOC=40000; // 試算表單格上限 50000 字元
+var TB={ sid:'', T:{}, S:{}, loaded:false, err:false, at:0, tick:0, inflight:{}, queue:{}, drafts:{}, open:{}, sig:'', known:null, stuAt:{}, stu:{}, seq:0 };
+
+function tbOn(){ return !!APP.currentUser && (APP.currentRole==='student'||APP.currentRole==='teacher'); }
+function tbSid(){
+  if(!tbOn()) return '';
+  return String((APP.currentRole==='student' ? APP.currentUser.sid : APP.currentStudentId)||'');
+}
+function tbHostHtml(){ return tbOn()&&tbSid() ? '<div class="tb-host"></div>' : ''; }
+function tbReset(){
+  TB.seq++;
+  TB.sid='';TB.T={};TB.S={};TB.loaded=false;TB.err=false;TB.at=0;TB.inflight={};TB.drafts={};TB.open={};TB.sig='';TB.known=null;TB.stu={};TB.stuAt={};
+  tbCloseDialog();
+  tbRender();
+}
+
+/* ── 雲端讀寫 ── */
+async function tbFetch(url,opt){
+  var c=new AbortController(), t=setTimeout(function(){c.abort();},15000);
+  try{
+    var r=await fetch(url,Object.assign({cache:'no-cache',signal:c.signal},opt||{}));
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return await r.json();
+  }finally{ clearTimeout(t); }
+}
+async function tbLoad(key){
+  var d=await tbFetch(GAS_URL+'?action=loadForm&formId='+encodeURIComponent(key)+'&t='+Date.now());
+  if(d && d.formData){ var o=JSON.parse(d.formData); return (o&&typeof o==='object')?o:{}; }
+  if(d && d.error && !/not.?found|找不到|無資料|不存在/i.test(String(d.error))) throw new Error(d.error);
+  return {};
+}
+/* 寫入：先抓雲端最新 → 只加入這次的欄位 → 存檔 → 回讀確認。讀取失敗時絕不寫入。 */
+function tbWrite(key,fields){
+  var token=getSessionToken();
+  var run=async function(){
+    var last;
+    for(var i=0;i<3;i++){
+      if(i) await new Promise(function(r){setTimeout(r,700*i+Math.random()*600);});
+      try{
+        if(!token || getSessionToken()!==token) throw new Error('登入逾時，請重新登入');
+        var cur=Object.assign(await tbLoad(key),fields);
+        tbPrune(key,cur);
+        var res=await tbFetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({
+          action:'saveForm',formId:key,data:JSON.stringify(cur),history:'[]',
+          studentId:APP.currentRole==='student'?APP.currentUser.sid:APP.currentUser.card,
+          sessionToken:token,role:APP.currentRole,secret:GAS_WRITE_SECRET||''})});
+        if(res && res.error) throw new Error(res.error);
+        var back=await tbLoad(key);
+        if(Object.keys(fields).every(function(k){return JSON.stringify(back[k])===JSON.stringify(fields[k]);})) return back;
+        last=new Error('雲端沒有收到這筆資料');
+      }catch(e){ last=e; if(/token|逾時|expired/i.test(e.message||'')) break; }
+    }
+    throw last;
+  };
+  var p=(TB.queue[key]||Promise.resolve()).then(run,run);
+  TB.queue[key]=p.catch(function(){});
+  return p;
+}
+/* 接近單格上限時，移除最舊的「已收回」或「學生已讀」待辦 */
+function tbPrune(key,doc){
+  if(JSON.stringify(doc).length<=TB_MAX_DOC) return;
+  if(key.indexOf('MSGT_')===0){
+    var ths=tbThreads(doc,TB.S).concat(tbThreads(doc,TB.S,true)).filter(function(t){return t.root.del||!t.unread.length;})
+      .sort(function(a,b){return a.last<b.last?-1:1;});
+    while(ths.length && JSON.stringify(doc).length>TB_MAX_DOC-4000){
+      var t=ths.shift();
+      Object.keys(doc).forEach(function(k){ var m=doc[k]; if(m&&(m.id===t.id||m.th===t.id)) delete doc[k]; });
+    }
+  }else{
+    Object.keys(doc).forEach(function(k){
+      var m=doc[k];
+      if(k.indexOf('r_')===0 ? !TB.T['m_'+k.slice(2)] : !(m&&TB.T['m_'+m.th])) delete doc[k];
+    });
+  }
+}
+
+/* ── 整理成討論串 ── */
+function tbView(which){
+  var key=(which==='T'?'MSGT_':'MSGS_')+TB.sid, o=Object.assign({},TB[which]), inf=TB.inflight[key]||{};
+  Object.keys(inf).forEach(function(k){ o[k]=(k.indexOf('m_')===0)?Object.assign({_wait:1},inf[k]):inf[k]; });
+  return o;
+}
+function tbMsgs(doc){
+  return Object.keys(doc).filter(function(k){
+    var m=doc[k]; return /^m_[a-z0-9]+$/.test(k)&&m&&typeof m==='object'&&m.id===k.slice(2)&&/^[a-z0-9]+$/.test(m.th||'');
+  }).map(function(k){return doc[k];});
+}
+function tbThreads(T,S,deleted){
+  var tm=tbMsgs(T), sm=tbMsgs(S);
+  return tm.filter(function(m){return m.th===m.id && !!m.del===!!deleted;}).map(function(root){
+    var rep=tm.filter(function(m){return m.th===root.id&&m.id!==root.id&&!m.del;}).map(function(m){return Object.assign({who:'t'},m);})
+      .concat(sm.filter(function(m){return m.th===root.id;}).map(function(m){return Object.assign({who:'s'},m);}))
+      .sort(function(a,b){return a.at<b.at?-1:1;});
+    var mine=[root].concat(rep.filter(function(m){return m.who==='t';}));
+    var reads=mine.map(function(m){return S['r_'+m.id]||'';});
+    return { id:root.id, root:root, rep:rep,
+      unread:mine.filter(function(m,i){return !reads[i];}),
+      readAt:reads.sort().pop()||'',
+      last:rep.length?rep[rep.length-1].at:root.at };
+  }).sort(function(a,b){return a.last<b.last?1:-1;});
+}
+function tbSeenKey(){ return 'tb_seen_'+(APP.currentUser.card||APP.currentUser.name); }
+function tbSeen(){ try{ return JSON.parse(localStorage.getItem(tbSeenKey())||'{}')||{}; }catch(e){ return {}; } }
+function tbMarkSeen(ids){
+  var s=tbSeen(), n=Date.now();
+  ids.forEach(function(i){s[i]=n;});
+  Object.keys(s).forEach(function(k){ if(n-s[k]>200*864e5) delete s[k]; });
+  try{ localStorage.setItem(tbSeenKey(),JSON.stringify(s)); }catch(e){}
+}
+function tbNewReplies(S){ var s=tbSeen(); return tbMsgs(S).filter(function(m){return !s[m.id];}); }
+
+/* ── 更新 ── */
+async function tbRefresh(force){
+  var sid=tbSid();
+  if(!sid) return;
+  if(sid!==TB.sid){
+    TB.seq++;
+    TB.sid=sid;TB.T={};TB.S={};TB.loaded=false;TB.err=false;TB.at=0;TB.open={};TB.sig='';TB.known=null;
+    tbRender();
+  }
+  if(!force && Date.now()-TB.at<10000) return;
+  TB.at=Date.now();
+  var seq=++TB.seq, both=force||!TB.loaded||(++TB.tick%4===0), stu=APP.currentRole==='student';
+  try{
+    var r=await Promise.all([ (both||stu)?tbLoad('MSGT_'+sid):null, (both||!stu)?tbLoad('MSGS_'+sid):null ]);
+    if(seq!==TB.seq) return;
+    if(r[0]) TB.T=r[0];
+    if(r[1]) TB.S=r[1];
+    TB.loaded=true;TB.err=false;
+  }catch(e){
+    if(seq!==TB.seq) return;
+    console.warn('[待辦留言板] 讀取失敗:',e); TB.err=true;
+  }
+  if(TB.loaded) tbNotifyNew();
+  tbRender();
+}
+function tbNotifyNew(){
+  var src=APP.currentRole==='student'?tbMsgs(TB.T).filter(function(m){return !m.del;}):tbMsgs(TB.S);
+  var ids={}; src.forEach(function(m){ids[m.id]=1;});
+  if(TB.known && src.some(function(m){return !TB.known[m.id];}))
+    toast(APP.currentRole==='student'?'📌 老師有新的留言':'💬 學生有新的回覆',true,5000);
+  TB.known=ids;
+}
+async function tbCommit(which,fields,onFail){
+  var sid=TB.sid, key=(which==='T'?'MSGT_':'MSGS_')+sid, inf=TB.inflight[key]=TB.inflight[key]||{};
+  Object.assign(inf,fields);
+  tbRender();
+  var done=null, err=null;
+  try{ done=await tbWrite(key,fields); }catch(e){ err=e; }
+  Object.keys(fields).forEach(function(k){ if(inf[k]===fields[k]) delete inf[k]; });
+  if(done && TB.sid===sid){ TB.seq++; TB[which]=done; }  // seq++：作廢寫入前就送出的舊查詢
+  if(err){
+    console.warn('[待辦留言板] 寫入失敗:',err);
+    if(onFail) onFail();
+    if(tbOn()) toast('⚠ 沒有送出：'+(err.message||err)+'，請再試一次',false,6000);
+  }
+  tbRender();
+}
+
+/* ── 操作 ── */
+function tbId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function tbDraft(el){ TB.drafts[TB.sid+'|'+el.getAttribute('data-k')]=el.value; }
+function tbSend(th){
+  var k=TB.sid+'|'+(th||'new'), dk=TB.sid+'|due', text=String(TB.drafts[k]||'').trim().slice(0,TB_MAX_TEXT);
+  if(!text){ toast('請先輸入內容',false); return; }
+  var id=tbId(), due=th?'':(TB.drafts[dk]||''), t=APP.currentRole==='teacher';
+  var m={id:id,th:th||id,text:text,by:APP.currentUser.name||'',at:new Date().toISOString()};
+  if(t) m.card=String(APP.currentUser.card||'');
+  if(due) m.due=due;
+  delete TB.drafts[k]; if(!th) delete TB.drafts[dk];
+  var f={}; f['m_'+id]=m;
+  if(TB.known && t===false) TB.known[id]=1;
+  tbCommit(t?'T':'S',f,function(){ if(!TB.drafts[k]) TB.drafts[k]=text; if(due&&!TB.drafts[dk]) TB.drafts[dk]=due; });
+}
+function tbRead(th){
+  var t=tbThreads(tbView('T'),tbView('S')).filter(function(x){return x.id===th;})[0];
+  if(!t||!t.unread.length) return;
+  var f={}, now=new Date().toISOString();
+  t.unread.forEach(function(m){ f['r_'+m.id]=now; });
+  tbCommit('S',f);
+}
+function tbRecall(id){
+  var m=TB.T['m_'+id];
+  if(!m||!confirm('確定收回這則留言？學生端會一併消失。')) return;
+  var f={}; f['m_'+id]=Object.assign({},m,{del:1});
+  tbCommit('T',f);
+}
+
+/* ── 畫面 ── */
+function tbTime(iso){
+  var d=new Date(iso); if(isNaN(d)) return '';
+  var p=function(n){return (n<10?'0':'')+n;};
+  return (d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function tbDue(due){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(due||'')) return '';
+  var n=new Date(), p=function(x){return (x<10?'0':'')+x;}, today=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate());
+  var s=(+due.slice(5,7))+'/'+(+due.slice(8));
+  return due<today?'<span class="tb-tag red">已過期限 '+s+'</span>':due===today?'<span class="tb-tag red">今天到期</span>':'<span class="tb-tag">期限 '+s+'</span>';
+}
+function tbTa(k,ph){
+  return '<textarea data-k="'+k+'" maxlength="'+TB_MAX_TEXT+'" placeholder="'+ph+'" aria-label="'+ph+'" oninput="tbDraft(this)">'+esc(TB.drafts[TB.sid+'|'+k]||'')+'</textarea>';
+}
+function tbItem(t,teacher,seen){
+  var mineBtn=function(m){ return teacher&&!m._wait&&String(m.card)===String(APP.currentUser.card)?'<button class="tb-link" onclick="tbRecall(\''+m.id+'\')">收回</button>':''; };
+  var wait=function(m){ return m._wait?'<span>傳送中…</span>':''; };
+  var state=teacher?(t.unread.length?'<span class="tb-tag red">學生未讀</span>':'<span class="tb-tag green">學生已讀 '+tbTime(t.readAt)+'</span>')
+                   :(t.unread.length?'':'<span class="tb-tag green">已讀 '+tbTime(t.readAt)+'</span>');
+  var h='<div class="tb-item'+(t.unread.length?' unread':'')+'"><div class="tb-meta"><b>'+esc(t.root.by)+' 老師</b><span>'+tbTime(t.root.at)+'</span>'+tbDue(t.root.due)+state+wait(t.root)+mineBtn(t.root)+'</div>'
+    +'<div class="tb-txt">'+esc(t.root.text)+'</div>';
+  t.rep.forEach(function(m){
+    var isNew=teacher?(m.who==='s'&&!seen[m.id]):(m.who==='t'&&t.unread.some(function(u){return u.id===m.id;}));
+    h+='<div class="tb-reply'+(m.who==='s'?' stu':'')+'"><div class="tb-meta"><b>'+esc(m.by)+(m.who==='t'?' 老師':'')+'</b><span>'+tbTime(m.at)+'</span>'+(isNew?'<span class="tb-tag red">新</span>':'')+wait(m)+(m.who==='t'?mineBtn(m):'')+'</div><div class="tb-txt">'+esc(m.text)+'</div></div>';
+  });
+  h+='<div class="tb-acts">'+tbTa(t.id,teacher?'補充留言':'回覆老師')+'<button class="tb-btn" onclick="tbSend(\''+t.id+'\')">'+(teacher?'送出':'回覆')+'</button>'
+    +(!teacher&&t.unread.length?'<button class="tb-btn main" onclick="tbRead(\''+t.id+'\')">✓ 已讀</button>':'')+'</div></div>';
+  return h;
+}
+function tbBoardHtml(ths,inDlg){
+  var teacher=APP.currentRole==='teacher', seen=teacher?tbSeen():{};
+  var act=ths.filter(function(t){return t.unread.length;}), done=ths.filter(function(t){return !t.unread.length;});
+  var stu=teacher&&APP.students&&APP.students[TB.sid];
+  var h='<div class="tb-board"><div class="tb-head"><span class="tb-title">📌 '+(teacher?'給 '+esc(stu?stu.name:TB.sid)+' 的待辦與留言':'老師給你的待辦')+'</span>'
+    +(inDlg?'<button class="tb-btn sm" onclick="tbCloseDialog()">關閉</button>':'<span class="tb-sub">'+(teacher?'學生按「已讀」前會一直顯示':'按「已讀」後才會收起')+'</span>')+'</div><div class="tb-body">';
+  if(TB.err) h+='<div class="tb-err">目前連不上雲端，稍後會自動重試。</div>';
+  if(teacher) h+='<div class="tb-compose">'+tbTa('new','輸入要交代學生的待辦事項')
+    +'<div class="tb-compose-row"><label>期限（選填） <input type="date" data-k="due" value="'+escAttr(TB.drafts[TB.sid+'|due']||'')+'" oninput="tbDraft(this)"></label><button class="tb-btn main" style="margin-left:auto;" onclick="tbSend()">送出待辦</button></div>'
+    +'<div class="tb-hint">請勿填寫病人姓名、病歷號等可辨識個資。</div></div>';
+  if(!TB.loaded) h+=TB.err?'':'<div class="tb-empty">載入中…</div>';
+  else if(!act.length) h+='<div class="tb-empty">'+(teacher?(ths.length?'學生都已讀。':'還沒有給這位學生的待辦。'):'目前沒有未讀的待辦。')+'</div>';
+  act.forEach(function(t){ h+=tbItem(t,teacher,seen); });
+  if(done.length){
+    var fresh=teacher&&done.some(function(t){return t.rep.some(function(m){return m.who==='s'&&!seen[m.id];});});
+    if(fresh&&TB.open.done===undefined) TB.open.done=true;
+    h+='<details'+(TB.open.done?' open':'')+' ontoggle="TB.open.done=this.open"><summary>'+(teacher?'學生已讀':'已讀紀錄')+'（'+done.length+'）</summary>';
+    done.forEach(function(t){ h+=tbItem(t,teacher,seen); });
+    h+='</details>';
+  }
+  return h+'</div></div>';
+}
+/* 重畫時保留正在輸入的游標位置 */
+function tbSet(el,html){
+  if(el._tb===html&&el.innerHTML) return;
+  var a=document.activeElement, k=a&&el.contains(a)&&a.getAttribute('data-k'), s,e;
+  if(k&&a.tagName==='TEXTAREA'){ s=a.selectionStart; e=a.selectionEnd; if(a._ime) return; }
+  el._tb=html; el.innerHTML=html;
+  if(k){ var n=el.querySelector('[data-k="'+k+'"]'); if(n){ n.focus({preventScroll:true}); if(s!==undefined) n.setSelectionRange(s,e); } }
+}
+// 注音等輸入法組字中不重畫，組字結束再補
+document.addEventListener('compositionstart',function(ev){ if(ev.target.closest&&ev.target.closest('.tb-board')) ev.target._ime=1; });
+document.addEventListener('compositionend',function(ev){ if(ev.target._ime){ ev.target._ime=0; setTimeout(tbRender,0); } });
+
+function tbRender(){
+  var pill=document.getElementById('qnav-todo'), strip=document.getElementById('tb-strip');
+  if(!pill||!strip) return;
+  var sid=tbSid(), ok=!!sid&&sid===TB.sid;
+  var ths=ok?tbThreads(tbView('T'),tbView('S')):[], student=APP.currentRole==='student';
+  var act=ths.filter(function(t){return t.unread.length;});
+  var hosts=document.querySelectorAll('#main-content .tb-host');
+  if(ok) hosts.forEach(function(el){ tbSet(el,(student&&TB.loaded&&!ths.length)?'':tbBoardHtml(ths)); });
+  var dlg=document.getElementById('tb-dlg-in'); if(dlg&&ok) tbSet(dlg,tbBoardHtml(ths,true));
+
+  // 頂部按鈕
+  var n=student?act.length:(ok?tbNewReplies(tbView('S')).length:0);
+  var show=student&&act.length&&!hosts.length; // 總覽頁已有完整留言板，橫條只在其他頁面出現
+  pill.className='qnav-btn qnav-todo'+(ok&&!show&&(!student||ths.length)?' show':'')+(n?'':' calm');
+  pill.textContent=student?('📌 老師待辦'+(n?' '+n+' 項未讀':'')):('📌 待辦留言'+(n?'（'+n+' 則新回覆）':''));
+  strip.className='tb-strip'+(show?' show':'');
+  tbSet(strip,show?('<span class="tb-strip-txt" onclick="tbOpenDialog()"><b>老師待辦'+(act.length>1?' '+act.length+' 項':'')+'</b>'+esc(act[0].unread[act[0].unread.length-1].text.replace(/\s+/g,' '))+'</span>'
+    +'<button class="tb-btn sm" onclick="tbOpenDialog()">查看</button>'+(act.length===1?'<button class="tb-btn sm main" onclick="tbRead(\''+act[0].id+'\')">✓ 已讀</button>':'')):' ');
+  // 登入彈窗
+  var pop=document.getElementById('tb-pop');
+  if(pop){
+    pop.style.display=act.length?'':'none';
+    tbSet(pop,act.length?('<div class="tb-pop-h">📌 老師待辦 '+act.length+' 項未讀</div>'+act.map(function(t){
+      return '<div class="tb-pop-i"><div><div class="tb-meta"><b>'+esc(t.root.by)+' 老師</b>'+tbDue(t.root.due)+'</div><div class="tb-txt">'+esc(t.root.text)+'</div>'
+        +t.unread.filter(function(m){return m.id!==t.id;}).map(function(m){return '<div class="tb-reply"><div class="tb-txt">'+esc(m.text)+'</div></div>';}).join('')
+        +'</div><button class="tb-btn sm main" onclick="tbRead(\''+t.id+'\')">✓ 已讀</button></div>';
+    }).join('')):' ');
+  }
+  // 老師實際看到留言板 4 秒後，才把學生回覆記為看過
+  if(ok&&!student&&TB.loaded&&(hosts.length||dlg)&&n){
+    clearTimeout(TB.seenTimer);
+    TB.seenTimer=setTimeout(function(){
+      if(document.hidden||tbSid()!==sid||TB.sid!==sid||!document.querySelector('.tb-board')) return;
+      tbMarkSeen(tbNewReplies(TB.S).map(function(m){return m.id;}));
+      tbRender();
+    },4000);
+  }
+  if(ok&&!student&&TB.loaded) TB.stu[sid]={T:TB.T,S:TB.S}; // 回到首頁時標記才是最新的
+  tbRenderStudentBadges();
+}
+function tbOpenDialog(){
+  if(!tbSid()||document.getElementById('tb-dlg')) return;
+  var d=document.createElement('div'); d.id='tb-dlg'; d.className='tb-dlg';
+  d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','老師待辦留言板');
+  d.innerHTML='<div class="tb-dlg-in" id="tb-dlg-in"></div>';
+  d.addEventListener('mousedown',function(e){ if(e.target===d) tbCloseDialog(); });
+  document.body.appendChild(d);
+  tbRender(); tbRefresh();
+}
+function tbCloseDialog(){ var d=document.getElementById('tb-dlg'); if(d) d.remove(); }
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!e.isComposing) tbCloseDialog(); });
+
+/* ── 老師首頁：學生卡片上的未讀／新回覆標記（只查最新梯次） ── */
+function tbRenderStudentBadges(){
+  if(APP.currentRole!=='teacher') return;
+  document.querySelectorAll('.tb-stu').forEach(function(el){
+    var d=TB.stu[el.getAttribute('data-sid')]; if(!d) return;
+    var un=tbThreads(d.T,d.S).filter(function(t){return t.unread.length;}).length, nw=tbNewReplies(d.S).length;
+    tbSet(el,(nw?'<span class="tb-tag red">💬 '+nw+' 則新回覆</span>':'')+(un?'<span class="tb-tag">📌 '+un+' 項待辦未讀</span>':''));
+  });
+}
+async function tbLoadStudentBadges(){
+  if(APP.currentRole!=='teacher'||APP.currentStudentId||!document.querySelector('.tb-stu')) return;
+  var newest=latestTerm(), seq=APP.currentUser;
+  var list=Object.keys(APP.students||{}).filter(function(s){ return getStudentTerm(s)===newest && Date.now()-(TB.stuAt[s]||0)>60000; }).slice(0,40);
+  list.forEach(function(s){TB.stuAt[s]=Date.now();});
+  var next=async function(){
+    var s=list.shift(); if(!s||APP.currentUser!==seq) return;
+    try{ var r=await Promise.all([tbLoad('MSGT_'+s),tbLoad('MSGS_'+s)]); if(APP.currentUser===seq){ TB.stu[s]={T:r[0],S:r[1]}; tbRenderStudentBadges(); } }
+    catch(e){ TB.stuAt[s]=0; }
+    return next();
+  };
+  await Promise.all([next(),next(),next()]);
+}
+
+/* ── 啟動：換頁時重畫、定時查詢 ── */
+(function(){
+  var go=function(){ if(!document.hidden&&tbOn()&&getSessionToken()){ tbRefresh(); tbLoadStudentBadges(); } };
+  setInterval(function(){ if(Date.now()-TB.at>=TB_POLL_MS-500||!tbSid()) go(); },TB_POLL_MS);
+  document.addEventListener('visibilitychange',go);
+  var mc=document.getElementById('main-content'), t;
+  if(mc) new MutationObserver(function(){ clearTimeout(t); t=setTimeout(function(){
+    tbRender(); go();
+  },30); }).observe(mc,{childList:true});
+})();
+
 /* ══ DEBUG 診斷工具 ══ */
 window.debugStatus=function(id){
   if(!isDevMode()){ console.log('debug disabled'); return; }
