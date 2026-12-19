@@ -18595,8 +18595,8 @@ function tbRender(){
   if(pop){
     pop.style.display=act.length?'':'none';
     tbSet(pop,act.length?('<div class="tb-pop-h">📌 老師待辦 '+act.length+' 項未讀</div>'+act.map(function(t){
-      return '<div class="tb-pop-i"><div><div class="tb-meta"><b>'+esc(t.root.by)+' 老師</b>'+tbDue(t.root.due)+'</div><div class="tb-txt">'+esc(t.root.text)+'</div>'
-        +t.unread.filter(function(m){return m.id!==t.id;}).map(function(m){return '<div class="tb-reply"><div class="tb-txt">'+esc(m.text)+'</div></div>';}).join('')
+      return '<div class="tb-pop-i"><div><div class="tb-meta"><b>'+esc(t.root.by)+' 老師</b><span>'+tbTime(t.root.at)+' 留言</span>'+tbDue(t.root.due)+'</div><div class="tb-txt">'+esc(t.root.text)+'</div>'
+        +t.unread.filter(function(m){return m.id!==t.id;}).map(function(m){return '<div class="tb-reply"><div class="tb-meta"><b>'+esc(m.by)+' 老師</b><span>'+tbTime(m.at)+' 補充</span></div><div class="tb-txt">'+esc(m.text)+'</div></div>';}).join('')
         +'</div><button class="tb-btn sm main" onclick="tbRead(\''+t.id+'\')">✓ 已讀</button></div>';
     }).join('')):' ');
   }
