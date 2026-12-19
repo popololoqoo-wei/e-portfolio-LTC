@@ -18317,6 +18317,7 @@ function renderStatusSection(filterStatus){
        MSGT_<學號>  老師寫入：m_<id> = 待辦或留言
        MSGS_<學號>  學生寫入：m_<id> = 回覆；r_<id> = 該則留言的已讀時間
    · 待辦底下只要有「任何一則老師留言未讀」，就會持續顯示給學生；
+     學生按「已讀」或送出回覆後收起；
      老師在已讀的待辦再補一則留言，該待辦會重新出現。
    · 畫面開著時每 15 秒向雲端查一次；分頁切到背景時暫停。
    ════════════════════════════════════════════════════════════════════ */
@@ -18491,6 +18492,9 @@ function tbSend(th){
   if(due) m.due=due;
   delete TB.drafts[k]; if(!th) delete TB.drafts[dk];
   var f={}; f['m_'+id]=m;
+  if(!t) tbThreads(tbView('T'),tbView('S')).forEach(function(x){ // 學生回覆＝同時已讀，待辦收起
+    if(x.id===th) x.unread.forEach(function(u){ f['r_'+u.id]=m.at; });
+  });
   if(TB.known && t===false) TB.known[id]=1;
   tbCommit(t?'T':'S',f,function(){ if(!TB.drafts[k]) TB.drafts[k]=text; if(due&&!TB.drafts[dk]) TB.drafts[dk]=due; });
 }
@@ -18543,7 +18547,7 @@ function tbBoardHtml(ths,inDlg){
   var act=ths.filter(function(t){return t.unread.length;}), done=ths.filter(function(t){return !t.unread.length;});
   var stu=teacher&&APP.students&&APP.students[TB.sid];
   var h='<div class="tb-board"><div class="tb-head"><span class="tb-title">📌 '+(teacher?'給 '+esc(stu?stu.name:TB.sid)+' 的待辦與留言':'老師給你的待辦')+'</span>'
-    +(inDlg?'<button class="tb-btn sm" onclick="tbCloseDialog()">關閉</button>':'<span class="tb-sub">'+(teacher?'學生按「已讀」前會一直顯示':'按「已讀」後才會收起')+'</span>')+'</div><div class="tb-body">';
+    +(inDlg?'<button class="tb-btn sm" onclick="tbCloseDialog()">關閉</button>':'<span class="tb-sub">'+(teacher?'學生回覆或按「已讀」前會一直顯示':'回覆或按「已讀」後就會收起')+'</span>')+'</div><div class="tb-body">';
   if(TB.err) h+='<div class="tb-err">目前連不上雲端，稍後會自動重試。</div>';
   if(teacher) h+='<div class="tb-compose">'+tbTa('new','輸入要交代學生的待辦事項')
     +'<div class="tb-compose-row"><label>期限（選填） <input type="date" data-k="due" value="'+escAttr(TB.drafts[TB.sid+'|due']||'')+'" oninput="tbDraft(this)"></label><button class="tb-btn main" style="margin-left:auto;" onclick="tbSend()">送出待辦</button></div>'
@@ -18553,7 +18557,7 @@ function tbBoardHtml(ths,inDlg){
   act.forEach(function(t){ h+=tbItem(t,teacher,seen); });
   if(done.length){
     var fresh=teacher&&done.some(function(t){return t.rep.some(function(m){return m.who==='s'&&!seen[m.id];});});
-    if(fresh&&TB.open.done===undefined) TB.open.done=true;
+    if(fresh) TB.open.done=true; // 有新回覆時自動展開，避免老師漏看
     h+='<details'+(TB.open.done?' open':'')+' ontoggle="TB.open.done=this.open"><summary>'+(teacher?'學生已讀':'已讀紀錄')+'（'+done.length+'）</summary>';
     done.forEach(function(t){ h+=tbItem(t,teacher,seen); });
     h+='</details>';
